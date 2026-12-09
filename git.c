@@ -78,6 +78,72 @@ exit:
 	return err;
 }
 
+int data_read(const char *file,struct student **data)
+{
+		int err = 0;
+		struct student *tmp = NULL;
+		unsigned int sbytes = sizeof(struct student);
+		int read_count = 0;
+
+		int fd = open(file, O_RDWR, 000666);
+		if (fd < 0) {
+				printf("error: failed opening data file (%s): %i (%s)\n",
+								file, errno, strerror(errno));
+				err = fd;
+				goto exit;
+		}
+
+		*data = (struct student *)malloc(sbytes);
+		if(!*data) {
+				printf("error: failed to allocate %u bytes\n",sbytes);
+				err = -1;
+				goto exit;
+		}
+
+		ssize_t bytes = 0;
+
+		while (1) {
+				bytes = read(fd, *data+read_count, sbytes);
+				if (bytes < 0) {
+						printf("error: read %ld out of %u bytes expected\n",
+										bytes, sbytes);
+						err = bytes;
+						goto exit;
+		}
+
+			if(bytes == 0)
+					break;
+
+			if(bytes < sbytes) {
+					printf("error: read %ld out of %u bytes expected\n",
+									bytes, sbytes);
+
+					err = -1;
+					goto exit;
+			}
+			read_count++;
+
+				tmp = (struct student *)realloc(*data, sbytes * (read_count + 1));
+				if(!tmp) {
+				printf("error: failed to allocate %u bytes\n",
+									sbytes *(read_count + 1));
+				err = -1;
+				goto exit;
+			}
+			*data = tmp;
+		}
+
+		printf("read %u records from %s\n", read_count*sbytes, file);
+		close(fd);
+		return read_count;
+
+exit:
+		if(fd > 0)
+				close(fd);
+
+		return err;
+}
+
 int main()
 {
 	int count = 0;
@@ -92,14 +158,22 @@ int main()
 	if(!s) {
 			printf("memory allocation failed!\n");
 			return -1;
-    }
+	}
+
 	data_input(s, count);
 	data_show(s, count);
 
 	err = data_save(file, s,count);
 
+	struct student *data = NULL;
+	int read_count = 0;
+	read_count = data_read(file,&data);
+	printf("read %d student records from %s\n",read_count , file);
+
 exit:
 	free(s);
+	if (data)
+			free(data);
 
-	return 0;
+	return err;
 }
