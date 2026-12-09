@@ -8,21 +8,61 @@ struct student {
     char group[10];
 };
 
+void data_input(struct student *data, int count)
+{
+		int idx = 0;
+
+		while(count-- >0) {
+				printf("enter studnet data%d: ", idx);
+				scanf("%20s %20s %d %10s" ,
+						(data + idx)->name,
+						(data + idx)->last_name,
+						&(data + idx)->course,
+						(data + idx)->group
+				);
+				idx++;
+		}
+}
+
+void data_show(struct student *data, int count)
+{
+		int idx = 0;
+
+		printf("%-20s|%-20s|%-8s|%-10s\n",
+			  "Name",
+			  "Last name",
+			  "Course",
+			  "Group");
+
+		while(count-- > 0) {
+				printf("%-20s|%-20s|%-8d|%-10s\n",
+						(data + idx)->name,
+						(data + idx)->last_name,
+						(data + idx)->course,
+						(data + idx)->group
+				);
+				idx++;
+		}
+}
+
+
 int main()
 {
-    struct student s = {
-        .name = "Geethanjali",
-        .last_name = "Muruganandam",
-        .course = 1,
-        .group = "xyz"
-     };
+	int count = 0;
+	struct student *s = NULL;
 
-    printf("Name                |"
-           "Last name           |"
-           "Course  |"
-           "Group\n");
-    printf("%-20s|%-20s|%-8d|%-10s\n",
-           s.name, s.last_name, s.course, s.group);
+	printf("please give a number of students you want to enter: ");
+	scanf("%d", &count);
 
-    return 0;
-}    
+	s = (struct student *)malloc(sizeof(struct student) * count);
+	if(!s) {
+			printf("memory allocation failed!\n");
+			return -1;
+    }
+	data_input(s, count);
+	data_show(s, count);
+
+	free(s);
+
+	return 0;
+}
